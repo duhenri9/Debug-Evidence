@@ -1,5 +1,7 @@
 # Debug Evidence
 
+[Reviewer evidence and scope](docs/reviewer-evidence.md) · [CI workflow](.github/workflows/ci.yml)
+
 Evidence-driven incident diagnosis before code mutation.
 
 Debug Evidence is an open-source CLI for collecting runtime signals, testing bounded hypotheses and producing reproducible incident evidence bundles.
