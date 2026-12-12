@@ -149,6 +149,33 @@ jobs:
           assert payload["error_code"] == "UNSAFE_PATH"
           PY
 
+
+      - name: Run optional pySigma coverage benchmark in isolated environment
+        run: |
+          python -m venv "$RUNNER_TEMP/coverage-benchmark"
+          "$RUNNER_TEMP/coverage-benchmark/bin/python" -m pip install . 'pySigma==2.4.0'
+          "$RUNNER_TEMP/coverage-benchmark/bin/python" -m pip freeze > artifacts/pysigma-benchmark-dependencies.txt
+          "$RUNNER_TEMP/coverage-benchmark/bin/python" benchmarks/pysigma_coverage.py > artifacts/pysigma-coverage-benchmark.json
+          cat artifacts/pysigma-coverage-benchmark.json
+
+      - name: Checkout pinned public Sigma regression fixtures
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: SigmaHQ/sigma
+          ref: 97a340da810a1dc0a0f937caf462c912a9923528
+          path: upstream-sigma-fixtures
+          persist-credentials: false
+          sparse-checkout: |
+            rules/windows/builtin/windefend
+            regression_data/rules/windows/builtin/windefend/win_defender_threat
+            regression_data/rules/windows/builtin/windefend/win_defender_restored_quarantine_file
+
+      - name: Replay external Sigma rules and bounded event coverage
+        run: |
+          test "$(git -C upstream-sigma-fixtures rev-parse HEAD)" = "97a340da810a1dc0a0f937caf462c912a9923528"
+          "$RUNNER_TEMP/coverage-benchmark/bin/python" benchmarks/pysigma_upstream_coverage.py upstream-sigma-fixtures > artifacts/pysigma-upstream-coverage.json
+          cat artifacts/pysigma-upstream-coverage.json
+
       - name: Upload incident evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
