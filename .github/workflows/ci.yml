@@ -149,6 +149,15 @@ jobs:
           assert payload["error_code"] == "UNSAFE_PATH"
           PY
 
+
+      - name: Run optional pySigma coverage benchmark in isolated environment
+        run: |
+          python -m venv "$RUNNER_TEMP/coverage-benchmark"
+          "$RUNNER_TEMP/coverage-benchmark/bin/python" -m pip install . 'pySigma==2.4.0'
+          "$RUNNER_TEMP/coverage-benchmark/bin/python" -m pip freeze > artifacts/pysigma-benchmark-dependencies.txt
+          "$RUNNER_TEMP/coverage-benchmark/bin/python" benchmarks/pysigma_coverage.py > artifacts/pysigma-coverage-benchmark.json
+          cat artifacts/pysigma-coverage-benchmark.json
+
       - name: Upload incident evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
