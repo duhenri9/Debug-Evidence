@@ -33,9 +33,7 @@ class CoverageResult:
     unknown_count: int
 
 
-def evaluate_coverage(
-    first: int, last: int, observations: Iterable[Observation]
-) -> CoverageResult:
+def evaluate_coverage(first: int, last: int, observations: Iterable[Observation]) -> CoverageResult:
     """Evaluate one sealed, inclusive sequence window without assuming gaps are benign."""
     if type(first) is not int or type(last) is not int or first < 1 or last < first:
         return CoverageResult(CoverageStatus.INDETERMINATE, "invalid_window", 0, 0, 0, 0)
